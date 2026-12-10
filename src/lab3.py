@@ -1,198 +1,173 @@
-# ============================= УВАГА! =============================
-# Цей файл містить ПРИКЛАД виконання лабораторної роботи.
-# Ваше завдання - розробити ВЛАСНУ програму згідно з вашим варіантом.
-#
-# Ви можете використовувати цей код як зразок, але не копіювати його.
-# Повністю замініть цей код своєю реалізацією.
-#
-# Ваш код повинен відповідати таким вимогам:
-# 1. Обрана предметна область згідно з вашим варіантом.
-# 2. Реалізовано всі необхідні функції:
-#    - додавання, видалення, оновлення даних
-#    - пошук та фільтрація
-#    - обчислення статистик (середнє, min/max)
-#    - групування та агрегація
-# 3. Використано map(), filter(), reduce(), сортування, зрізи.
-# 4. Реалізовано операції з множинами та словниками.
-# 5. Створено інтерактивне меню для користувача.
-# =================================================================
-
-from collections import defaultdict
 from functools import reduce
-import datetime
 
-# Приклад: Аналіз даних про продажі
-# ЗАМІНІТЬ ЦІ ДАНІ ТА ЛОГІКУ НА ВАШІ ВЛАСНІ
-
-# 1. Підготовка даних
-sales_data = [
-    {"date": "2023-01-01", "product": "Laptop", "category": "Electronics", "price": 1200, "quantity": 5},
-    {"date": "2023-01-02", "product": "Smartphone", "category": "Electronics", "price": 800, "quantity": 10},
-    {"date": "2023-01-03", "product": "T-shirt", "category": "Clothing", "price": 20, "quantity": 50},
-    {"date": "2023-01-04", "product": "Jeans", "category": "Clothing", "price": 60, "quantity": 30},
-    {"date": "2023-01-05", "product": "Keyboard", "category": "Electronics", "price": 75, "quantity": 20},
+data = [
+    {"id": 1, "athlete": "Коваленко Олена", "sport": "Легка атлетика", "competition": "Кубок Києва", "score": 92.5},
+    {"id": 2, "athlete": "Мельник Артем", "sport": "Плавання", "competition": "Чемпіонат України", "score": 88.0},
+    {"id": 3, "athlete": "Коваленко Олена", "sport": "Легка атлетика", "competition": "Чемпіонат України", "score": 95.0},
+    {"id": 4, "athlete": "Шевченко Дмитро", "sport": "Плавання", "competition": "Кубок Києва", "score": 84.5},
+    {"id": 5, "athlete": "Бондар Софія", "sport": "Гімнастика", "competition": "Кубок Києва", "score": 97.2},
+    {"id": 6, "athlete": "Мельник Артем", "sport": "Плавання", "competition": "Кубок Києва", "score": 90.1}
 ]
 
-# 2. Функції для роботи з даними
-def add_sale(data, sale):
-    """Додає новий запис про продаж."""
-    data.append(sale)
-    print("Продаж додано успішно.")
 
-def remove_sale(data, index):
-    """Видаляє запис про продаж за індексом."""
-    if 0 <= index < len(data):
-        del data[index]
-        print("Продаж видалено успішно.")
-    else:
-        print("Невірний індекс.")
+def print_table(records):
+    if not records:
+        print("Записів не знайдено.")
+        return
+    print(f"{'ID':<4} {'Спортсмен':<20} {'Вид спорту':<18} {'Змагання':<20} {'Результат':<10}")
+    print("-" * 74)
+    for r in records:
+        print(f"{r['id']:<4} {r['athlete']:<20} {r['sport']:<18} {r['competition']:<20} {r['score']:<10.2f}")
 
-def update_sale(data, index, key, value):
-    """Оновлює інформацію про продаж."""
-    if 0 <= index < len(data):
-        # Перетворення значення до відповідного типу
-        if key in ['price', 'quantity']:
-            try:
-                value = float(value) if key == 'price' else int(value)
-            except ValueError:
-                print(f"Невірний тип значення для ключа '{key}'")
-                return
-        data[index][key] = value
-        print("Інформацію оновлено успішно.")
-    else:
-        print("Невірний індекс.")
 
-def find_sales_by_product(data, product):
-    """Знаходить всі продажі конкретного продукту."""
-    return list(filter(lambda x: x["product"].lower() == product.lower(), data))
+def add_record(records, athlete, sport, competition, score):
+    new_id = max((r["id"] for r in records), default=0) + 1
+    records.append({
+        "id": new_id,
+        "athlete": athlete,
+        "sport": sport,
+        "competition": competition,
+        "score": float(score)
+    })
+    return new_id
 
-# 3. Специфічні функції аналізу
-def calculate_total_sales(data):
-    """Обчислює загальну суму продажів."""
-    return reduce(lambda acc, sale: acc + sale["price"] * sale["quantity"], data, 0)
 
-def calculate_average_price(data):
-    """Обчислює середню ціну товару."""
-    prices = [sale["price"] for sale in data]
-    return sum(prices) / len(prices) if prices else 0
+def delete_record(records, record_id):
+    for i, r in enumerate(records):
+        if r["id"] == record_id:
+            records.pop(i)
+            return True
+    return False
 
-# 4. Вбудовані функції та методи
-def sort_sales_by_date(data):
-    """Сортує продажі за датою."""
-    return sorted(data, key=lambda x: datetime.datetime.strptime(x["date"], "%Y-%m-%d"))
 
-# 5. Робота з множинами та словниками
-def group_sales_by_category(data):
-    """Групує продажі за категоріями."""
-    categories = defaultdict(list)
-    for sale in data:
-        categories[sale["category"]].append(sale)
-    return dict(categories)
+def update_record(records, record_id, new_score):
+    for r in records:
+        if r["id"] == record_id:
+            r["score"] = float(new_score)
+            return True
+    return False
 
-def find_best_selling_product(data):
-    """Знаходить товар, який найкраще продається."""
-    if not data:
+
+def search_by_athlete(records, query):
+    q = query.lower()
+    return [r for r in records if q in r["athlete"].lower()]
+
+
+def filter_by_sport(records, sport):
+    return list(filter(lambda r: r["sport"].lower() == sport.lower(), records))
+
+
+def calculate_stats(records):
+    if not records:
         return None
-    products = defaultdict(int)
-    for sale in data:
-        products[sale["product"]] += sale["quantity"]
-    return max(products, key=products.get)
+    scores = list(map(lambda r: r["score"], records))
+    total = reduce(lambda a, b: a + b, scores)
+    return {
+        "count": len(scores),
+        "avg": total / len(scores),
+        "min": min(scores),
+        "max": max(scores)
+    }
 
-# 6. Інтерактивне меню
-def print_menu():
-    """Виводить меню опцій."""
-    print("\n==== Меню аналізу продажів (ПРИКЛАД) ====")
-    print("1. Показати всі продажі")
-    print("2. Додати новий продаж")
-    print("3. Видалити продаж")
-    print("4. Оновити інформацію про продаж")
-    print("5. Знайти продажі за назвою товару")
-    print("6. Обчислити загальну суму продажів")
-    print("7. Групувати продажі за категоріями")
-    print("8. Сортувати продажі за датою")
-    print("9. Знайти товар, який найкраще продається")
-    print("10. Обчислити середню ціну товару")
-    print("0. Вийти")
+
+def group_by_competition(records):
+    grouped = {}
+    for r in records:
+        comp = r["competition"]
+        if comp not in grouped:
+            grouped[comp] = []
+        grouped[comp].append(r["score"])
+    return {
+        comp: {"count": len(vals), "avg": sum(vals) / len(vals), "max": max(vals)}
+        for comp, vals in grouped.items()
+    }
+
+
+def get_top_results(records, n=3):
+    sorted_records = sorted(records, key=lambda r: r["score"], reverse=True)
+    return sorted_records[:n]
+
+
+def set_operations_demo(records):
+    kyiv_athletes = {r["athlete"] for r in records if r["competition"] == "Кубок Києва"}
+    ukraine_athletes = {r["athlete"] for r in records if r["competition"] == "Чемпіонат України"}
+    return {
+        "union": kyiv_athletes | ukraine_athletes,
+        "intersection": kyiv_athletes & ukraine_athletes,
+        "difference": kyiv_athletes - ukraine_athletes
+    }
+
+
+def frequency_index(records):
+    freq = {}
+    for r in records:
+        name = r["athlete"]
+        freq[name] = freq.get(name, 0) + 1
+    return freq
+
 
 def main():
-    """Головна функція програми."""
-    global sales_data
     while True:
-        print_menu()
-        choice = input("Оберіть опцію: ")
+        print("\n=== АНАЛІЗ СПОРТИВНИХ РЕЗУЛЬТАТІВ ===")
+        print("1. Показати всі результати")
+        print("2. Додати запис")
+        print("3. Оновити результат за ID")
+        print("4. Видалити запис за ID")
+        print("5. Пошук за спортсменом")
+        print("6. Фільтр за видом спорту (filter)")
+        print("7. Загальна статистика (map + reduce)")
+        print("8. Групування за змаганнями")
+        print("9. Топ-3 результати (сортування + зріз)")
+        print("10. Операції з множинами та частотний словник")
+        print("0. Вихід")
+
+        choice = input("Оберіть дію: ").strip()
 
         if choice == "1":
-            if not sales_data:
-                print("Немає даних про продажі.")
-            for i, sale in enumerate(sales_data):
-                print(f"{i}: {sale}")
+            print_table(data)
         elif choice == "2":
-            try:
-                date = input("Введіть дату (YYYY-MM-DD): ")
-                datetime.datetime.strptime(date, "%Y-%m-%d") # перевірка формату
-                product = input("Введіть назву товару: ")
-                category = input("Введіть категорію: ")
-                price = float(input("Введіть ціну: "))
-                quantity = int(input("Введіть кількість: "))
-                new_sale = {"date": date, "product": product, "category": category, "price": price, "quantity": quantity}
-                add_sale(sales_data, new_sale)
-            except ValueError:
-                print("Помилка введення. Перевірте формат дати, ціни та кількості.")
+            athlete = input("Спортсмен: ").strip()
+            sport = input("Вид спорту: ").strip()
+            comp = input("Змагання: ").strip()
+            score = float(input("Результат: ").strip())
+            new_id = add_record(data, athlete, sport, comp, score)
+            print(f"Додано запис з ID {new_id}.")
         elif choice == "3":
-            try:
-                index = int(input("Введіть індекс продажу для видалення: "))
-                remove_sale(sales_data, index)
-            except ValueError:
-                print("Невірний індекс. Введіть число.")
+            rid = int(input("ID запису: ").strip())
+            score = float(input("Новий результат: ").strip())
+            print("Оновлено." if update_record(data, rid, score) else "Запис не знайдено.")
         elif choice == "4":
-            try:
-                index = int(input("Введіть індекс продажу для оновлення: "))
-                if not (0 <= index < len(sales_data)):
-                    print("Невірний індекс.")
-                    continue
-                key = input("Введіть ключ для оновлення (date/product/category/price/quantity): ")
-                if key not in sales_data[0]:
-                    print("Невірний ключ.")
-                    continue
-                value = input("Введіть нове значення: ")
-                update_sale(sales_data, index, key, value)
-            except ValueError:
-                print("Невірний індекс. Введіть існуючий числовий індекс.")
+            rid = int(input("ID запису: ").strip())
+            print("Видалено." if delete_record(data, rid) else "Запис не знайдено.")
         elif choice == "5":
-            product = input("Введіть назву товару для пошуку: ")
-            results = find_sales_by_product(sales_data, product)
-            if results:
-                for sale in results:
-                    print(sale)
-            else:
-                print(f"Продажі для товару '{product}' не знайдено.")
+            q = input("Введіть ім'я або прізвище: ").strip()
+            print_table(search_by_athlete(data, q))
         elif choice == "6":
-            total = calculate_total_sales(sales_data)
-            print(f"Загальна сума продажів: {total}")
+            s = input("Вид спорту: ").strip()
+            print_table(filter_by_sport(data, s))
         elif choice == "7":
-            grouped = group_sales_by_category(sales_data)
-            for category, sales in grouped.items():
-                print(f"\nКатегорія: {category}:")
-                for sale in sales:
-                    print(f"  {sale}")
-        elif choice == "8":
-            sorted_sales = sort_sales_by_date(sales_data)
-            for sale in sorted_sales:
-                print(sale)
-        elif choice == "9":
-            best_product = find_best_selling_product(sales_data)
-            if best_product:
-                print(f"Товар, який найкраще продається: {best_product}")
+            stats = calculate_stats(data)
+            if stats:
+                print(f"Кількість: {stats['count']}, Середній: {stats['avg']:.2f}, Мін: {stats['min']:.2f}, Макс: {stats['max']:.2f}")
             else:
-                print("Немає даних для аналізу.")
+                print("Дані відсутні.")
+        elif choice == "8":
+            grouped = group_by_competition(data)
+            for comp, info in grouped.items():
+                print(f"{comp}: виступів — {info['count']}, середній бал — {info['avg']:.2f}, макс — {info['max']:.2f}")
+        elif choice == "9":
+            print_table(get_top_results(data, 3))
         elif choice == "10":
-            avg_price = calculate_average_price(sales_data)
-            print(f"Середня ціна товару: {avg_price:.2f}")
+            sets = set_operations_demo(data)
+            print("Усі спортсмени (об'єднання):", sets["union"])
+            print("Виступали на обох змаганнях (перетин):", sets["intersection"])
+            print("Тільки на Кубку Києва (різниця):", sets["difference"])
+            print("Кількість виступів (словник частот):", frequency_index(data))
         elif choice == "0":
-            print("Дякуємо за використання програми!")
             break
         else:
-            print("Невірний вибір. Спробуйте ще раз.")
+            print("Невірний вибір.")
+
 
 if __name__ == "__main__":
     main()
